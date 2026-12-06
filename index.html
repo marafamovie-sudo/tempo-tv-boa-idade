@@ -3,157 +3,200 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Previsão do tempo – TV Boa Idade</title>
+<title>TV Boa Idade – protótipo navegável</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--w:min(30vw,62vh);--u:calc(var(--w)/855)}
+:root{--sp:url(icones.png)}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:#7fa6c9;font-family:Roboto,Arial,sans-serif;color:#fff}
+html,body{height:100%;overflow:hidden;background:#000;font-family:Roboto,Arial,sans-serif;color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* fundo padrão: praia (imita o vídeo do canal). Para usar o vídeo real, coloque public/fundo.mp4 */
-.fundo{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,#7ea7dc 0%,#a9c4e8 22%,#dde6f1 40%,#eef1f5 47%,#9fb0c0 50%,#b8c4cf 56%,#a3afbb 72%,#8f9aa6 100%)}
-.fundo::before{content:"";position:absolute;inset:0;background:
-  radial-gradient(38% 14% at 16% 18%,rgba(255,255,255,.9),transparent 70%),
-  radial-gradient(30% 10% at 36% 28%,rgba(255,255,255,.75),transparent 70%),
-  radial-gradient(26% 8% at 8% 34%,rgba(236,226,240,.8),transparent 70%)}
-.fundo::after{content:"";position:absolute;left:30%;right:-5%;top:30%;height:22%;border-radius:50% 50% 0 0/100% 100% 0 0;
-  background:radial-gradient(120% 140% at 80% 100%,#1f6e2a 0 45%,#3f9b3a 70%,#5fb34d 100%);filter:blur(2px);
-  clip-path:polygon(0 100%,8% 70%,18% 62%,30% 55%,45% 40%,60% 28%,72% 12%,84% 6%,100% 0,100% 100%)}
-.fundo video,.fundo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
-.tela{position:fixed;top:50%;right:calc(232*100vw/3840);transform:translateY(-55%);width:var(--w)}
-.card{position:relative;width:var(--w);border-radius:calc(47.4*var(--u));
-  background:rgba(40,40,40,.12);border:calc(2*var(--u)) solid rgba(223,222,222,.5);
-  -webkit-backdrop-filter:blur(calc(70*var(--u)));backdrop-filter:blur(calc(70*var(--u)));
-  box-shadow:0 calc(5.4*var(--u)) calc(7*var(--u)) rgba(0,0,0,.25)}
-.card.prev{height:calc(1097*var(--u))}
-.a{position:absolute;white-space:nowrap;line-height:1.17;text-shadow:0 1px 2px rgba(0,0,0,.18)}
-.f40b{font-size:calc(40*var(--u));font-weight:700}
-.f64{font-size:calc(64*var(--u));font-weight:500}
-.f96{font-size:calc(96*var(--u));font-weight:700}
-.f45{font-size:calc(45*var(--u));font-weight:500}
-.f48{font-size:calc(48*var(--u));font-weight:500}
-.f40{font-size:calc(40*var(--u));font-weight:500}
-.ic svg{width:100%;height:100%;display:block}
-.baixo{position:relative;height:calc(150*var(--u));margin-top:calc(22*var(--u))}
-.voltar{position:absolute;left:calc(746*var(--u));top:0;width:calc(120*var(--u));height:calc(120*var(--u));border-radius:50%;
+[hidden]{display:none!important}
+/* palco 3840 x 2160 (medidas do Figma), escalado para caber na tela */
+#palco{position:absolute;left:50%;top:50%;width:3840px;height:2160px;transform-origin:0 0;overflow:hidden;
+  background:linear-gradient(180deg,#6f8f6a,#3f5f3c 55%,#2c4229)}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.credito{position:absolute;right:24px;top:16px;font-size:22px;opacity:.55;text-shadow:0 1px 2px #000}
+.abs{position:absolute}
+/* controle (CONTEÚDO INTERATIVO) */
+#controle{left:52px;top:1632px;width:308px;height:440px}
+#controle img{width:100%;height:100%;display:block;border-radius:40px;clip-path:inset(5px 5px 5px 5px round 38px)}
+/* menu (overlay BOTTOM_CENTER, frame 2875 x 656) */
+#menu{left:482px;top:1504px;width:2875px;height:656px}
+#menu .dock{position:absolute;left:161px;top:302px;width:2560px;height:308px;border-radius:47px;
+  background:rgba(40,40,40,.12);border:2px solid rgba(223,222,222,.5);
+  -webkit-backdrop-filter:blur(57px);backdrop-filter:blur(57px);box-shadow:0 5.4px 5.4px rgba(0,0,0,.25)}
+#menu .ic{position:absolute;top:330px;width:250px;height:250px;background-image:var(--sp);background-size:2406px 391px;
+  border-radius:56px;transition:top .18s ease;cursor:pointer}
+#menu .ic.foco{top:270px}
+#rotulo{position:absolute;top:189px;width:250px;height:73px;transition:left .18s ease}
+#rotulo .caixa{position:absolute;left:0;top:0;width:250px;height:58px;border-radius:9px;
+  background:linear-gradient(170deg,rgba(47,47,47,.56) 20%,rgba(33,33,33,.75));border:2px solid rgba(255,255,255,.2);
+  font-size:38px;font-weight:500;line-height:56px;text-align:center}
+#rotulo .ponta{position:absolute;left:111px;top:56px;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:15px solid rgba(33,33,33,.75)}
+/* painel direito (overlay TOP_RIGHT): cartões de 855 x 1097 em x 2912, y 352 */
+.painel{position:absolute;left:2912px;top:352px;width:855px}
+.card{position:relative;width:855px;height:1097px;border-radius:47.4px;background:rgba(40,40,40,.12);
+  -webkit-backdrop-filter:blur(70px);backdrop-filter:blur(70px);box-shadow:0 7px 7px rgba(0,0,0,.25)}
+.voltar{position:absolute;left:746px;top:1119px;width:120px;height:120px;border-radius:50%;cursor:pointer;
   background:radial-gradient(circle at 40% 35%,#5a5a5a,#1f1f1f);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .voltar svg{width:55%;height:55%}
-.pontos{position:absolute;left:0;top:calc(14*var(--u));display:flex;gap:calc(16*var(--u));align-items:center}
-.pontos i{display:block;width:calc(24*var(--u));height:calc(24*var(--u));border-radius:99px;background:rgba(255,255,255,.5);box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.pontos i.on{width:calc(64*var(--u));background:#fff}
-.voltaTv{position:absolute;left:0;top:calc(-110*var(--u));font-family:inherit;font-weight:600;font-size:calc(34*var(--u));color:#fff;background:rgba(30,30,30,.6);border:calc(3*var(--u)) solid rgba(255,255,255,.7);border-radius:calc(40*var(--u));padding:calc(14*var(--u)) calc(34*var(--u));cursor:pointer}
-.dica{position:absolute;left:0;top:calc(64*var(--u));font-size:calc(34*var(--u));font-weight:500;opacity:.95;text-shadow:0 1px 3px rgba(0,0,0,.45)}
-.card.cep{padding:calc(74*var(--u)) calc(72*var(--u)) calc(64*var(--u));display:flex;flex-direction:column;gap:calc(30*var(--u))}
-.cep h1{font-size:calc(64*var(--u));font-weight:500;line-height:1.15;margin-top:calc(10*var(--u))}
-.campo{display:flex;align-items:center;gap:calc(6*var(--u));background:rgba(255,255,255,.92);border-radius:calc(32*var(--u));
-  padding:calc(26*var(--u)) calc(44*var(--u));outline:calc(6*var(--u)) solid #fff;color:#1f1f1f;font-size:calc(80*var(--u));font-weight:700;letter-spacing:.02em}
+.sh{text-shadow:0 2px 2px rgba(0,0,0,.25),0 3px 3px rgba(0,0,0,.12)}
+.t{position:absolute;white-space:nowrap;line-height:1.17}
+.b40{font-size:40px;font-weight:700}.m64{font-size:64px;font-weight:500}.b96{font-size:96px;font-weight:700}
+.m45{font-size:45px;font-weight:500}.m48{font-size:48px;font-weight:500}.m40{font-size:40px;font-weight:500}
+.img{position:absolute;background-size:cover;background-repeat:no-repeat;background-position:center}
+.seta{position:absolute;width:38px;height:44px}
+/* tela do CEP */
+.cep{padding:64px 66px 52px;display:flex;flex-direction:column;gap:22px}
+.cep h1{font-size:64px;font-weight:500;line-height:1.15;margin-top:6px}
+.campo{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);border-radius:32px;
+  padding:22px 44px;outline:6px solid #fff;color:#1f1f1f;font-size:80px;font-weight:700;letter-spacing:.02em}
 .campo.erro{outline-color:#ff5a4d}
 .campo .vazio{color:#9a9a9a}
-.cursor{width:calc(6*var(--u));height:calc(80*var(--u));background:#1f1f1f;animation:pisca 1s steps(1) infinite}
+.cursor{width:6px;height:80px;background:#1f1f1f;animation:pisca 1s steps(1) infinite}
 @keyframes pisca{50%{opacity:0}}
-.msg{font-size:calc(40*var(--u));font-weight:500;line-height:1.3;min-height:calc(104*var(--u))}
+.msg{font-size:40px;font-weight:500;line-height:1.25;min-height:100px}
 .msg.erro{color:#ffc0b8}
-.teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(20*var(--u))}
-.tecla{height:calc(100*var(--u));border:0;border-radius:calc(28*var(--u));background:rgba(255,255,255,.18);color:#fff;
-  font:700 calc(56*var(--u)) Roboto,Arial,sans-serif;cursor:pointer;transition:transform .12s}
-.tecla.txt{font-size:calc(44*var(--u))}
+.teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tecla{height:88px;border:0;border-radius:26px;background:rgba(255,255,255,.18);color:#fff;
+  font:700 56px Roboto,Arial,sans-serif;cursor:pointer;transition:transform .12s}
+.tecla.txt{font-size:44px}
 .tecla.ok{background:rgba(33,150,243,.9)}
-.tecla.foco{background:#fff;color:#1f1f1f;outline:calc(8*var(--u)) solid #fff;transform:scale(1.06);box-shadow:0 calc(8*var(--u)) calc(24*var(--u)) rgba(0,0,0,.35)}
-.rodape{font-size:calc(36*var(--u));font-weight:500;text-align:center;opacity:.9}
-.fonte{font-size:calc(40*var(--u));font-weight:500;text-align:center}
-.carregando{display:inline-block;width:calc(40*var(--u));height:calc(40*var(--u));border:calc(6*var(--u)) solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:gira .8s linear infinite;vertical-align:middle;margin-right:calc(16*var(--u))}
+.tecla.foco{background:#fff;color:#1f1f1f;outline:8px solid #fff;transform:scale(1.06);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.rodape{font-size:36px;font-weight:500;text-align:center;opacity:.92}
+.fonte{font-size:38px;font-weight:500;text-align:center}
+.carregando{display:inline-block;width:40px;height:40px;border:6px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:gira .8s linear infinite;vertical-align:middle;margin-right:16px}
 @keyframes gira{to{transform:rotate(360deg)}}
-[hidden]{display:none!important}
-/* dentro do protótipo do Figma (iframe): sem fundo próprio, card centralizado ocupando o espaço, vidro mais escuro para ler sobre qualquer vídeo */
-html.emb{--w:min(92vw,60vh)}
-html.emb,html.emb body{background:transparent}
-html.emb .fundo{display:none}
-html.emb .tela{top:50%;right:auto;left:50%;transform:translate(-50%,-50%)}
-html.emb .card{background:rgba(30,30,30,.5)}
+.pontos{position:absolute;left:0;top:1133px;display:flex;gap:16px;align-items:center}
+.pontos i{display:block;width:24px;height:24px;border-radius:99px;background:rgba(255,255,255,.5);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.pontos i.on{width:64px;background:#fff}
+.dica{position:absolute;left:0;top:1180px;font-size:34px;font-weight:500;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+/* outros apps */
+.outro{padding:80px 72px;display:flex;flex-direction:column;gap:36px;height:auto;min-height:600px}
+.outro .ico{width:220px;height:220px;border-radius:50px;background-image:var(--sp);background-size:2117px 344px}
+/* ajuda inicial */
+#ajuda{position:absolute;left:50%;top:120px;transform:translateX(-50%);padding:28px 56px;border-radius:60px;
+  background:rgba(20,20,20,.72);border:3px solid rgba(255,255,255,.6);font-size:46px;font-weight:500;transition:opacity .6s}
+#ajuda.some{opacity:0}
 </style>
-<script>try { if (window.self !== window.top) document.documentElement.classList.add("emb"); } catch (e) { document.documentElement.classList.add("emb"); }</script>
 </head>
 <body>
-<div class="fundo" id="fundo"></div>
+<div id="palco">
+  <video id="video" autoplay muted loop playsinline preload="auto"></video>
+  <div class="credito">Vídeo: Rhododendrites / Wikimedia Commons (CC BY-SA 4.0)</div>
 
-<!-- TELA 1: digitar CEP -->
-<section class="tela" id="telaCep" aria-label="Digite seu CEP">
-  <div class="card cep">
-    <div>
-      <div class="f40b">Previsão do tempo</div>
-      <h1>Digite seu CEP</h1>
+  <div class="abs" id="controle"><img src="controle.png" alt="Conteúdo interativo"></div>
+
+  <div class="abs" id="menu" hidden>
+    <div class="dock"></div>
+    <div id="icones"></div>
+    <div id="rotulo" hidden><div class="caixa" id="rotuloTxt"></div><div class="ponta"></div></div>
+  </div>
+
+  <!-- Tempo: CEP -->
+  <section class="painel" id="telaCep" hidden aria-label="Digite seu CEP">
+    <div class="card cep">
+      <div>
+        <div class="b40">Previsão do tempo</div>
+        <h1>Digite seu CEP</h1>
+      </div>
+      <div class="campo" id="campo" role="textbox" aria-label="CEP"><span id="cepTexto"></span><span class="cursor"></span></div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <div class="teclado" id="teclado"></div>
+      <div class="rodape">Setas: escolher número &nbsp;•&nbsp; OK: confirmar</div>
+      <div class="fonte">Dados: ViaCEP e Open-Meteo</div>
     </div>
-    <div class="campo" id="campo" role="textbox" aria-label="CEP"><span id="cepTexto"></span><span class="cursor"></span></div>
-    <div class="msg" id="msg" aria-live="polite">Digite os 8 números do CEP do seu endereço</div>
-    <div class="teclado" id="teclado"></div>
-    <div class="rodape">Setas: escolher número &nbsp;•&nbsp; OK: confirmar</div>
-    <div class="fonte">Dados: ViaCEP e Open-Meteo</div>
-  </div>
-  <button class="voltaTv" id="voltaTv" hidden>&#9664; Voltar para a TV</button>
-</section>
+    <div class="voltar" data-voltar="1" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M4.2 4.5v5.4h5.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
 
-<!-- TELA 2: previsão (layout do card original, 855 x 1097) -->
-<section class="tela" id="telaPrev" aria-label="Previsão do tempo" hidden>
-  <div class="card prev" id="cardPrev" aria-live="polite"></div>
-  <div class="baixo">
+  <!-- Tempo: previsão -->
+  <section class="painel" id="telaPrev" hidden aria-label="Previsão do tempo">
+    <div class="card" id="cardPrev" aria-live="polite"></div>
     <div class="pontos" id="pontos"></div>
-    <div class="dica">Setas: outros dias &nbsp;•&nbsp; Voltar: trocar CEP</div>
-    <div class="voltar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M4.2 4.5v5.4h5.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  </div>
-</section>
+    <div class="dica">◀ ▶ outros dias &nbsp;•&nbsp; Voltar: trocar CEP</div>
+    <div class="voltar" data-voltar="1" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M4.2 4.5v5.4h5.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+
+  <!-- outros apps do menu -->
+  <section class="painel" id="telaOutro" hidden>
+    <div class="card outro">
+      <div class="ico" id="outroIco"></div>
+      <div class="m64" id="outroNome"></div>
+      <div class="m48" style="line-height:1.3">Este aplicativo continua no protótipo do Figma.<br>Aqui você pode testar o <b>Tempo</b> com dados reais.</div>
+      <div class="m40" style="opacity:.9">Aperte Voltar para retornar ao menu.</div>
+    </div>
+    <div class="voltar" data-voltar="1" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M4.2 4.5v5.4h5.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </section>
+
+  <div id="ajuda">Clique na tela uma vez e use o teclado: ↑ abre o menu</div>
+</div>
 
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const r = n => Math.round(Number(n));
-const pos = (x, y) => `left:calc(${x}*var(--u));top:calc(${y}*var(--u))`;
 
-/* ---------- ícones ---------- */
-const DEFS = `<defs>
- <radialGradient id="gs" cx=".4" cy=".35"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#f39a1e"/></radialGradient>
- <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dde3"/></linearGradient>
- <linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c6f2"/><stop offset="1" stop-color="#5f8fd6"/></linearGradient>
- <linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset="1" stop-color="#f3d77a"/></linearGradient></defs>`;
-const SUN = (cx, cy, s) => { let rays = ""; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; rays += `<line x1="${cx + Math.cos(a) * s * 1.35}" y1="${cy + Math.sin(a) * s * 1.35}" x2="${cx + Math.cos(a) * s * 1.8}" y2="${cy + Math.sin(a) * s * 1.8}" stroke="#f5a623" stroke-width="${s * .28}" stroke-linecap="round"/>`; } return rays + `<circle cx="${cx}" cy="${cy}" r="${s}" fill="url(#gs)"/>`; };
-const MOON = (cx, cy, s) => `<path d="M${cx + s * .2} ${cy - s} a${s} ${s} 0 1 0 ${s * .85} ${s * 1.55} a${s * .8} ${s * .8} 0 0 1 -${s * .85} -${s * 1.55}z" fill="url(#gm)"/>`;
-const CLOUD = (fill, dx = 0, dy = 0, k = 1) => `<path transform="translate(${dx} ${dy}) scale(${k})" d="M16 44h32a11 11 0 0 0 1-22 15 15 0 0 0-28.5-4.5A12 12 0 0 0 16 44z" fill="${fill}" stroke="rgba(0,0,0,.08)" stroke-width=".8"/>`;
-const RAIN = `<g stroke="#4a86e8" stroke-width="2.6" stroke-linecap="round"><line x1="22" y1="48" x2="19" y2="56"/><line x1="32" y1="48" x2="29" y2="56"/><line x1="42" y1="48" x2="39" y2="56"/></g>`;
-const BOLT = `<path d="M33 36h-7l5-11h8l-4 7h6l-12 16z" fill="#ffcc1f" stroke="#e08a00" stroke-width="1"/>`;
-const FOG = `<g stroke="#e8ecf2" stroke-width="3" stroke-linecap="round"><line x1="12" y1="50" x2="52" y2="50"/><line x1="16" y1="56" x2="48" y2="56"/></g>`;
-function icone(tipo) {
-  const body = {
-    sol: SUN(32, 30, 12), lua: MOON(30, 30, 14),
-    solnuvem: SUN(42, 20, 9) + CLOUD("url(#gc)", -4, 4, .92),
-    luanuvem: MOON(40, 18, 10) + CLOUD("url(#gb)", -4, 6, .9),
-    nublado: CLOUD("#c9d0da", 6, -2, .8) + CLOUD("url(#gc)", -2, 4, .92),
-    chuva: CLOUD("url(#gb)", 0, -4, .95) + RAIN,
-    solchuva: SUN(44, 16, 8) + CLOUD("url(#gb)", -2, -2, .9) + RAIN,
-    luachuva: MOON(42, 14, 9) + CLOUD("url(#gb)", -2, -2, .9) + RAIN,
-    tempestade: CLOUD("url(#gb)", 0, -6, .95) + BOLT + RAIN,
-    nevoeiro: CLOUD("url(#gc)", 0, -6, .9) + FOG
-  }[tipo] || CLOUD("url(#gc)");
-  return `<svg viewBox="0 0 64 60" aria-hidden="true">${DEFS}${body}</svg>`;
-}
-const GOTA = `<svg viewBox="0 0 36 48" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb8ff"/><stop offset="1" stop-color="#3f6fd8"/></linearGradient></defs><path d="M18 2C12 14 4 24 4 32a14 14 0 0 0 28 0C32 24 24 14 18 2z" fill="url(#gg)"/><ellipse cx="12" cy="31" rx="3" ry="6" fill="#fff" opacity=".45"/></svg>`;
-const SETA = (cor, baixo) => `<svg viewBox="0 0 30 40" aria-hidden="true"><g stroke="${cor}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="${baixo ? "" : "rotate(180 15 20)"}"><line x1="15" y1="3" x2="15" y2="36"/><polyline points="4,25 15,36 26,25"/></g></svg>`;
-/* códigos de ícone da Climatempo: 1 sol, 2 sol/nuvens, 2r sol e chuva, 3 nublado, 4 chuva, 5 chuvoso, 6 trovoadas, 9 nevoeiro; "n" = noite */
-function tipoCT(code) {
-  const s = String(code || ""), n = s.includes("n"), c = s[0];
-  if (s.includes("t") || c === "6") return "tempestade";
-  if (c === "2" && s.includes("r")) return n ? "luachuva" : "solchuva";
-  if (c === "4" || c === "5" || s.includes("r")) return "chuva";
-  if (c === "9") return "nevoeiro";
-  if (c === "3" || c === "7" || c === "8") return n ? "luanuvem" : "nublado";
-  if (c === "2") return n ? "luanuvem" : "solnuvem";
-  return n ? "lua" : "sol";
-}
+/* ---------- palco: 3840 x 2160 escalado ---------- */
+const palco = $("palco");
+function ajustar() { const s = Math.min(innerWidth / 3840, innerHeight / 2160); palco.style.transform = `scale(${s}) translate(-50%,-50%)`; }
+addEventListener("resize", ajustar); ajustar();
 
-/* ---------- dados públicos: ViaCEP (CEP -> cidade), BrasilAPI/Open-Meteo (coordenadas), Open-Meteo (previsão) ---------- */
+/* ---------- vídeo de fundo (domínio público/livre, carregado da Wikimedia Commons) ---------- */
+const V = "Wood_thrush_in_Central_Park_switch_sides_(16510).webm";
+const video = $("video");
+video.src = "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/ca/" + V + "/" + V + ".1080p.vp9.webm";
+video.addEventListener("error", function f() { video.removeEventListener("error", f); video.src = "https://upload.wikimedia.org/wikipedia/commons/c/ca/" + V; });
+video.play && video.play().catch(() => {});
+
+/* ---------- imagens do Figma ---------- */
+const IMG = { tempestade: "tempestade.png", solnuvem: "solnuvem.png", luanuvem: "luanuvem.png", gota: "gota.png" };
+const SOL = `<svg viewBox="0 0 64 64"><defs><radialGradient id="gs" cx=".4" cy=".35"><stop offset="0" stop-color="#ffd25a"/><stop offset="1" stop-color="#f39a1e"/></radialGradient></defs>${[...Array(8)].map((_, i) => { const a = i * Math.PI / 4; return `<line x1="${32 + Math.cos(a) * 17}" y1="${32 + Math.sin(a) * 17}" x2="${32 + Math.cos(a) * 25}" y2="${32 + Math.sin(a) * 25}" stroke="#f5a623" stroke-width="4" stroke-linecap="round"/>`; }).join("")}<circle cx="32" cy="32" r="12" fill="url(#gs)"/></svg>`;
+const LUA = `<svg viewBox="0 0 64 64"><path d="M36 12a20 20 0 1 0 16 32A16 16 0 0 1 36 12z" fill="#f6dc85"/></svg>`;
+function icone(codigo, x, y, w, h) {
+  const s = String(codigo), n = s.includes("n"), c = s[0];
+  const st = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+  if (c === "5" || c === "6") return `<div class="img" style="${st};background-image:url(${IMG.tempestade})"></div>`;
+  if (c === "1") return `<div class="img" style="${st}">${n ? LUA : SOL}</div>`;
+  return `<div class="img" style="${st};background-image:url(${n ? IMG.luanuvem : IMG.solnuvem})"></div>`;
+}
+const SETA = (cor, baixo) => `<svg viewBox="0 0 38 44" aria-hidden="true"><g stroke="${cor}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="${baixo ? "" : "rotate(180 19 22)"}"><line x1="19" y1="3" x2="19" y2="41"/><polyline points="5,27 19,41 33,27"/></g></svg>`;
+
+/* ---------- menu (mesma ordem e rótulos do Menu_interativo) ---------- */
+const APPS = [
+  { nome: "Shop", abre: true }, { nome: "Tempo", abre: true }, { nome: "Receitas" }, { nome: "Saúde" },
+  { nome: "Educação" }, { nome: "Programação", abre: true }, { nome: "Quiz", abre: true }, { nome: "Mensagens", abre: true }];
+const X = [238, 546, 854, 1162, 1470, 1778, 2086, 2394];
+const SX = [0, 308, 616, 924, 1232, 1540, 1848, 2156];
+$("icones").innerHTML = APPS.map((a, i) => `<div class="ic" data-i="${i}" style="left:${X[i]}px;background-position:-${SX[i]}px -141px" role="button" aria-label="${a.nome}"></div>`).join("");
+const icones = [...document.querySelectorAll("#menu .ic")];
+
+let estado = "inicio";   // inicio | menu | cep | prev | outro
+let item = -1;           // -1 = nenhum ícone em foco (variante "Padrão")
+function focoMenu(i) {
+  item = i; icones.forEach((el, j) => el.classList.toggle("foco", j === i));
+  $("rotulo").hidden = i < 0;
+  if (i >= 0) { $("rotulo").style.left = X[i] + "px"; $("rotuloTxt").textContent = APPS[i].nome; }
+}
+function abrirMenu() { $("menu").hidden = false; estado = "menu"; focoMenu(-1); }
+function fecharMenu() { $("menu").hidden = true; estado = "inicio"; focoMenu(-1); }
+function abrirApp(i) {
+  if (!APPS[i] || !APPS[i].abre) return;
+  if (APPS[i].nome === "Tempo") { mostrar("cep"); return; }
+  $("outroNome").textContent = APPS[i].nome; $("outroIco").style.backgroundPosition = `-${Math.round(SX[i] * .88)}px -124px`;
+  mostrar("outro");
+}
+function mostrar(t) {
+  estado = t;
+  $("telaCep").hidden = t !== "cep"; $("telaPrev").hidden = t !== "prev"; $("telaOutro").hidden = t !== "outro";
+  if (t === "cep") { mensagem(MSG); focar(digitos.length === 8 ? 11 : 0); }
+}
+function fecharPainel() { mostrar("menu"); }
+
+/* ---------- dados públicos: ViaCEP + BrasilAPI/Open-Meteo ---------- */
 const UF = {AC:"Acre",AL:"Alagoas",AP:"Amapá",AM:"Amazonas",BA:"Bahia",CE:"Ceará",DF:"Distrito Federal",ES:"Espírito Santo",GO:"Goiás",MA:"Maranhão",MT:"Mato Grosso",MS:"Mato Grosso do Sul",MG:"Minas Gerais",PA:"Pará",PB:"Paraíba",PR:"Paraná",PE:"Pernambuco",PI:"Piauí",RJ:"Rio de Janeiro",RN:"Rio Grande do Norte",RS:"Rio Grande do Sul",RO:"Rondônia",RR:"Roraima",SC:"Santa Catarina",SP:"São Paulo",SE:"Sergipe",TO:"Tocantins"};
 async function getJSON(url) { const res = await fetch(url, { signal: AbortSignal.timeout(15000) }); if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); }
-/* código WMO (padrão internacional da Open-Meteo) -> código de ícone usado no card */
 function wmo(c, noite) {
   const n = noite ? "n" : "";
   if (c >= 95) return "6" + n;
@@ -185,7 +228,7 @@ async function previsaoPorCEP(cep) {
   return { cidade: v.localidade, uf: v.uf, fonte: "Open-Meteo", agora: { temp: d.current.temperature_2m, icone: wmo(d.current.weather_code, d.current.is_day === 0) }, dias };
 }
 
-/* ---------- card da previsão ---------- */
+/* ---------- cartão da previsão (posições do card do Figma, 855 x 1097) ---------- */
 let dados = null, diaAtual = 0;
 const SEMANA = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
 function rotuloDia(iso, i) {
@@ -196,29 +239,28 @@ function rotuloDia(iso, i) {
 function desenhar() {
   const p = dados.dias[diaAtual], hoje = diaAtual === 0;
   const temp = hoje && dados.agora && dados.agora.temp != null ? dados.agora.temp : p.max;
-  const iconeGrande = hoje && dados.agora && dados.agora.icone ? dados.agora.icone : p.icone;
+  const ic = hoje && dados.agora && dados.agora.icone ? dados.agora.icone : p.icone;
   const mm = Number(p.chuvaMm || 0), gotas = mm >= 20 ? 3 : mm >= 5 ? 2 : mm > 0 ? 1 : 0;
-  const nomes = ["Madrugada", "Manhã", "Tarde", "Noite"], ys = [447, 528, 609, 690];
-  let h = `
-   <div class="a f40b" style="${pos(73, 74)}">${esc(dados.cidade)} - ${esc(dados.uf)}</div>
-   <div class="a f64" style="${pos(71, 143)}">${esc(rotuloDia(p.data, diaAtual))}</div>
-   <div class="a ic" style="${pos(60, 240)};width:calc(176*var(--u));height:calc(140*var(--u))">${icone(tipoCT(iconeGrande))}</div>
-   <div class="a f96" style="${pos(246, 268)}">${r(temp)}°</div>
-   <div class="a f45" style="${pos(579, 261)}">max</div><div class="a f45" style="${pos(678, 261)}">${r(p.max)}°</div>
-   <div class="a f45" style="${pos(579, 324)}">min</div><div class="a f45" style="${pos(677, 324)}">${r(p.min)}°</div>`;
+  const nomes = ["Madrugada", "Manhã", "Tarde", "Noite"], ys = [448, 529, 610, 690];
+  let h = `<div class="t b40 sh" style="left:73px;top:63px">${esc(dados.cidade)} - ${esc(dados.uf)}</div>
+   <div class="t m64" style="left:71px;top:127px">${esc(rotuloDia(p.data, diaAtual))}</div>
+   ${icone(ic, 72, 257, 151, 103)}
+   <div class="t b96 sh" style="left:253px;top:267px">${r(temp)}°</div>
+   <div class="t m45" style="left:579px;top:261px">max</div><div class="t m45" style="left:678px;top:256px">${r(p.max)}°</div>
+   <div class="t m45" style="left:579px;top:324px">min</div><div class="t m45" style="left:677px;top:319px">${r(p.min)}°</div>`;
   p.periodos.forEach((q, i) => {
     const y = ys[i];
-    h += `<div class="a ic" style="${pos(66, y - 8)};width:calc(86*var(--u));height:calc(72*var(--u))">${icone(tipoCT(q.icone))}</div>
-      <div class="a f48" style="${pos(170, y)}">${nomes[i]}</div>
-      <div class="a ic" style="${pos(524, y + 2)};width:calc(30*var(--u));height:calc(40*var(--u))">${SETA("#2d07ff", true)}</div>
-      <div class="a f45" style="${pos(570, y)}">${r(q.min)}°</div>
-      <div class="a ic" style="${pos(694, y + 2)};width:calc(30*var(--u));height:calc(40*var(--u))">${SETA("#ff0707", false)}</div>
-      <div class="a f45" style="${pos(741, y)}">${r(q.max)}°</div>`;
+    h += icone(q.icone, 72, y - 7, 65, 58) +
+      `<div class="t m48 sh" style="left:170px;top:${y}px">${nomes[i]}</div>
+      <div class="seta" style="left:530px;top:${y + 2}px">${SETA("#2d07ff", true)}</div>
+      <div class="t m45" style="left:570px;top:${y - 6}px">${r(q.min)}°</div>
+      <div class="seta" style="left:700px;top:${y + 2}px">${SETA("#ff0707", false)}</div>
+      <div class="t m45" style="left:741px;top:${y - 6}px">${r(q.max)}°</div>`;
   });
-  for (let g = 0; g < 3; g++) h += `<div class="a ic" style="${pos(75 + g * 45, 803)};width:calc(36*var(--u));height:calc(48*var(--u));opacity:${g < gotas ? 1 : .35}">${GOTA}</div>`;
-  h += `<div class="a f48" style="${pos(230, 803)}">${mm.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mm</div>
-   <div class="a f48" style="${pos(72, 867)}">Chance de chuva: ${r(p.chuvaProb)}%</div>
-   <div class="a f40" style="left:0;right:0;text-align:center;top:calc(977*var(--u))">Fonte: ${esc(dados.fonte)}</div>`;
+  [75, 119, 166].forEach((x, g) => { h += `<div class="img" style="left:${x}px;top:803px;width:36px;height:48px;background-image:url(${IMG.gota});opacity:${g < gotas ? 1 : .35}"></div>`; });
+  h += `<div class="t m48 sh" style="left:230px;top:797px">${mm.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mm</div>
+   <div class="t m48 sh" style="left:72px;top:860px">Chance de chuva: ${r(p.chuvaProb)}%</div>
+   <div class="t m40 sh" style="left:0;right:0;text-align:center;top:974px">Fonte: ${esc(dados.fonte)}</div>`;
   $("cardPrev").innerHTML = h;
   $("cardPrev").setAttribute("aria-label", `${dados.cidade} - ${dados.uf}, ${rotuloDia(p.data, diaAtual)}: ${r(temp)} graus, máxima ${r(p.max)}, mínima ${r(p.min)}, chance de chuva ${r(p.chuvaProb)}%`);
   $("pontos").innerHTML = dados.dias.map((_, i) => `<i class="${i === diaAtual ? "on" : ""}"></i>`).join("");
@@ -226,7 +268,7 @@ function desenhar() {
 
 /* ---------- tela do CEP ---------- */
 const TECLAS = ["1","2","3","4","5","6","7","8","9","Apagar","0","OK"];
-let digitos = "", foco = 0, ocupado = false, tela = "cep";
+let digitos = "", foco = 0, ocupado = false;
 $("teclado").innerHTML = TECLAS.map((k, i) => `<button class="tecla${k.length > 1 ? " txt" : ""}${k === "OK" ? " ok" : ""}" data-i="${i}" tabindex="-1">${k}</button>`).join("");
 const botoes = [...document.querySelectorAll(".tecla")];
 const MSG = "Digite os 8 números do CEP do seu endereço";
@@ -252,44 +294,56 @@ async function confirmar() {
     if (!d) { mensagem("CEP não encontrado. Confira os números e tente de novo.", true); focar(9); return; }
     dados = d; diaAtual = 0; desenhar();
     try { localStorage.setItem("ultimoCEP", digitos); } catch (e) {}
-    ir("prev");
+    mostrar("prev");
   } catch (e) {
     mensagem("Não foi possível buscar a previsão agora. Verifique a internet e aperte OK de novo.", true); focar(11);
   } finally { ocupado = false; }
 }
-function ir(t) { tela = t; $("telaCep").hidden = t !== "cep"; $("telaPrev").hidden = t !== "prev"; if (t === "cep") { mensagem(MSG); focar(digitos.length === 8 ? 11 : 0); } }
 
-/* ---------- controle remoto ---------- */
-const TV = /[?&]tv=1/.test(location.search);
-function voltarTV() { if (history.length > 1) history.back(); else location.href = "https://www.figma.com/proto/0i0ySEej9JuI39r5TOQ7f8/PI_Piloto--c%C3%B3pia-?node-id=19-2&starting-point-node-id=19%3A2"; }
-const VOLTAR = ["Escape", "Backspace", "GoBack", "BrowserBack", "Back"];
+/* ---------- controle remoto / teclado ---------- */
+const VOLTAR = ["Escape", "GoBack", "BrowserBack", "Back"];
 document.addEventListener("keydown", ev => {
   const k = ev.key, back = VOLTAR.includes(k) || ev.keyCode === 461 || ev.keyCode === 10009;
-  if (tela === "prev") {
-    if (k === "ArrowRight" && diaAtual < dados.dias.length - 1) { diaAtual++; desenhar(); }
-    else if (k === "ArrowLeft" && diaAtual > 0) { diaAtual--; desenhar(); }
-    else if (back || k === "Enter") { ev.preventDefault(); ir("cep"); }
+  $("ajuda").classList.add("some");
+  if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Enter","Backspace"," "].includes(k)) ev.preventDefault();
+  if (estado === "inicio") { if (k === "ArrowUp") abrirMenu(); return; }
+  if (estado === "menu") {
+    if (k === "ArrowRight") focoMenu(item >= APPS.length - 1 ? -1 : item + 1);
+    else if (k === "ArrowLeft") { if (item >= 0) focoMenu(item - 1); }
+    else if (k === "ArrowDown" || back || k === "Backspace") fecharMenu();
+    else if (k === "Enter" && item >= 0) abrirApp(item);
     return;
   }
-  if (/^\d$/.test(k)) { apertar(k); return; }
-  const mov = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 };
-  if (k in mov) {
-    ev.preventDefault(); const col = foco % 3;
-    if ((k === "ArrowLeft" && col === 0) || (k === "ArrowRight" && col === 2)) return;
-    const n = foco + mov[k]; if (n >= 0 && n < 12) focar(n); return;
+  if (estado === "outro") { if (back || k === "Backspace" || k === "Enter") fecharPainel(); return; }
+  if (estado === "prev") {
+    if (k === "ArrowRight" && diaAtual < dados.dias.length - 1) { diaAtual++; desenhar(); }
+    else if (k === "ArrowLeft" && diaAtual > 0) { diaAtual--; desenhar(); }
+    else if (back || k === "Backspace" || k === "Enter") mostrar("cep");
+    return;
   }
-  if (k === "Enter") { ev.preventDefault(); apertar(TECLAS[foco]); return; }
-  if (k === "Backspace" && !(TV && !digitos.length)) { ev.preventDefault(); apertar("Apagar"); return; }
-  if (TV && (back || k === "Backspace")) { ev.preventDefault(); voltarTV(); }
+  if (estado === "cep") {
+    if (/^\d$/.test(k)) { apertar(k); return; }
+    const mov = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 };
+    if (k in mov) { const col = foco % 3; if ((k === "ArrowLeft" && col === 0) || (k === "ArrowRight" && col === 2)) return; const n = foco + mov[k]; if (n >= 0 && n < 12) focar(n); return; }
+    if (k === "Enter") { apertar(TECLAS[foco]); return; }
+    if (k === "Backspace") { if (digitos.length) apertar("Apagar"); else fecharPainel(); return; }
+    if (back) fecharPainel();
+  }
 });
-$("voltaTv").addEventListener("click", voltarTV);
+
+/* mouse (para quem testa no computador) */
+icones.forEach((el, i) => el.addEventListener("click", () => { if (estado !== "menu") mostrar("menu"); focoMenu(i); abrirApp(i); }));
+$("controle").addEventListener("click", () => { if (estado === "inicio") abrirMenu(); else if (estado === "menu") fecharMenu(); });
 botoes.forEach((b, i) => b.addEventListener("click", () => { focar(i); apertar(TECLAS[i]); }));
-$("telaPrev").addEventListener("click", ev => { const x = ev.clientX, rc = $("cardPrev").getBoundingClientRect(); if (ev.target.closest(".voltar")) return ir("cep"); if (dados) { diaAtual = (diaAtual + (x > rc.left + rc.width / 2 ? 1 : dados.dias.length - 1)) % dados.dias.length; desenhar(); } });
+document.querySelectorAll("[data-voltar]").forEach(el => el.addEventListener("click", ev => { ev.stopPropagation(); if (estado === "prev") mostrar("cep"); else fecharPainel(); }));
+$("cardPrev").addEventListener("click", ev => { if (!dados) return; const rc = $("cardPrev").getBoundingClientRect(); diaAtual = (diaAtual + (ev.clientX > rc.left + rc.width / 2 ? 1 : dados.dias.length - 1)) % dados.dias.length; desenhar(); });
+document.addEventListener("pointerdown", () => { $("ajuda").classList.add("some"); window.focus(); });
+setTimeout(() => $("ajuda").classList.add("some"), 9000);
 
 /* início */
-if (TV) $("voltaTv").hidden = false;
 try { digitos = (localStorage.getItem("ultimoCEP") || "").replace(/\D/g, "").slice(0, 8); } catch (e) { digitos = ""; }
-mostrarCampo(); focar(digitos.length === 8 ? 11 : 0);
+mostrarCampo(); mensagem(MSG);
+window.focus();
 }
 </script>
 </body>
