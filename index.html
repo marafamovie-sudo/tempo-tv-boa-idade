@@ -42,6 +42,7 @@ html,body{height:100%;overflow:hidden;background:#7fa6c9;font-family:Roboto,Aria
 .pontos{position:absolute;left:0;top:calc(14*var(--u));display:flex;gap:calc(16*var(--u));align-items:center}
 .pontos i{display:block;width:calc(24*var(--u));height:calc(24*var(--u));border-radius:99px;background:rgba(255,255,255,.5);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .pontos i.on{width:calc(64*var(--u));background:#fff}
+.voltaTv{position:absolute;left:0;top:calc(-110*var(--u));font-family:inherit;font-weight:600;font-size:calc(34*var(--u));color:#fff;background:rgba(30,30,30,.6);border:calc(3*var(--u)) solid rgba(255,255,255,.7);border-radius:calc(40*var(--u));padding:calc(14*var(--u)) calc(34*var(--u));cursor:pointer}
 .dica{position:absolute;left:0;top:calc(64*var(--u));font-size:calc(34*var(--u));font-weight:500;opacity:.95;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .card.cep{padding:calc(74*var(--u)) calc(72*var(--u)) calc(64*var(--u));display:flex;flex-direction:column;gap:calc(30*var(--u))}
 .cep h1{font-size:calc(64*var(--u));font-weight:500;line-height:1.15;margin-top:calc(10*var(--u))}
@@ -89,6 +90,7 @@ html.emb .card{background:rgba(30,30,30,.5)}
     <div class="rodape">Setas: escolher número &nbsp;•&nbsp; OK: confirmar</div>
     <div class="fonte">Dados: ViaCEP e Open-Meteo</div>
   </div>
+  <button class="voltaTv" id="voltaTv" hidden>&#9664; Voltar para a TV</button>
 </section>
 
 <!-- TELA 2: previsão (layout do card original, 855 x 1097) -->
@@ -258,6 +260,8 @@ async function confirmar() {
 function ir(t) { tela = t; $("telaCep").hidden = t !== "cep"; $("telaPrev").hidden = t !== "prev"; if (t === "cep") { mensagem(MSG); focar(digitos.length === 8 ? 11 : 0); } }
 
 /* ---------- controle remoto ---------- */
+const TV = /[?&]tv=1/.test(location.search);
+function voltarTV() { if (history.length > 1) history.back(); else location.href = "https://www.figma.com/proto/0i0ySEej9JuI39r5TOQ7f8/PI_Piloto--c%C3%B3pia-?node-id=19-2&starting-point-node-id=19%3A2"; }
 const VOLTAR = ["Escape", "Backspace", "GoBack", "BrowserBack", "Back"];
 document.addEventListener("keydown", ev => {
   const k = ev.key, back = VOLTAR.includes(k) || ev.keyCode === 461 || ev.keyCode === 10009;
@@ -275,12 +279,15 @@ document.addEventListener("keydown", ev => {
     const n = foco + mov[k]; if (n >= 0 && n < 12) focar(n); return;
   }
   if (k === "Enter") { ev.preventDefault(); apertar(TECLAS[foco]); return; }
-  if (k === "Backspace") { ev.preventDefault(); apertar("Apagar"); }
+  if (k === "Backspace" && !(TV && !digitos.length)) { ev.preventDefault(); apertar("Apagar"); return; }
+  if (TV && (back || k === "Backspace")) { ev.preventDefault(); voltarTV(); }
 });
+$("voltaTv").addEventListener("click", voltarTV);
 botoes.forEach((b, i) => b.addEventListener("click", () => { focar(i); apertar(TECLAS[i]); }));
 $("telaPrev").addEventListener("click", ev => { const x = ev.clientX, rc = $("cardPrev").getBoundingClientRect(); if (ev.target.closest(".voltar")) return ir("cep"); if (dados) { diaAtual = (diaAtual + (x > rc.left + rc.width / 2 ? 1 : dados.dias.length - 1)) % dados.dias.length; desenhar(); } });
 
 /* início */
+if (TV) $("voltaTv").hidden = false;
 try { digitos = (localStorage.getItem("ultimoCEP") || "").replace(/\D/g, "").slice(0, 8); } catch (e) { digitos = ""; }
 mostrarCampo(); focar(digitos.length === 8 ? 11 : 0);
 }
