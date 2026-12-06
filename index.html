@@ -64,7 +64,14 @@ html,body{height:100%;overflow:hidden;background:#7fa6c9;font-family:Roboto,Aria
 .carregando{display:inline-block;width:calc(40*var(--u));height:calc(40*var(--u));border:calc(6*var(--u)) solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:gira .8s linear infinite;vertical-align:middle;margin-right:calc(16*var(--u))}
 @keyframes gira{to{transform:rotate(360deg)}}
 [hidden]{display:none!important}
+/* dentro do protótipo do Figma (iframe): sem fundo próprio, card centralizado ocupando o espaço, vidro mais escuro para ler sobre qualquer vídeo */
+html.emb{--w:min(92vw,60vh)}
+html.emb,html.emb body{background:transparent}
+html.emb .fundo{display:none}
+html.emb .tela{top:50%;right:auto;left:50%;transform:translate(-50%,-50%)}
+html.emb .card{background:rgba(30,30,30,.5)}
 </style>
+<script>try { if (window.self !== window.top) document.documentElement.classList.add("emb"); } catch (e) { document.documentElement.classList.add("emb"); }</script>
 </head>
 <body>
 <div class="fundo" id="fundo"></div>
